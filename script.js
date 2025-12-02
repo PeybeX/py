@@ -77,4 +77,112 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         container.appendChild(ul);
     }
+
+    // --- Calculator Logic ---
+    const calcDisplay = document.getElementById('calc-display');
+    let currentInput = '';
+    let previousInput = '';
+    let operator = null;
+    let shouldResetScreen = false;
+
+    document.querySelectorAll('.calc-btn').forEach(button => {
+        button.addEventListener('click', () => {
+            if (button.classList.contains('number')) {
+                handleNumber(button.innerText);
+            } else if (button.classList.contains('operator')) {
+                handleOperator(button.innerText);
+            } else if (button.classList.contains('equals')) {
+                calculate();
+            } else if (button.classList.contains('clear')) {
+                clearCalculator();
+            } else if (button.classList.contains('decimal')) {
+                handleDecimal();
+            }
+        });
+    });
+
+    function handleNumber(num) {
+        if (currentInput.length < 12) {
+            if (shouldResetScreen) {
+                currentInput = num;
+                shouldResetScreen = false;
+            } else {
+                currentInput += num;
+            }
+            updateDisplay();
+        }
+    }
+
+    function handleOperator(op) {
+        if (currentInput === '') return;
+        if (previousInput !== '' && !shouldResetScreen) {
+            calculate();
+        }
+        operator = op;
+        previousInput = currentInput;
+        shouldResetScreen = true;
+    }
+
+    function calculate() {
+        if (operator === null || shouldResetScreen) return;
+
+        let result;
+        const prev = parseFloat(previousInput);
+        const current = parseFloat(currentInput);
+
+        if (isNaN(prev) || isNaN(current)) return;
+
+        switch (operator) {
+            case '+':
+                result = prev + current;
+                break;
+            case '-':
+                result = prev - current;
+                break;
+            case '*':
+                result = prev * current;
+                break;
+            case '/':
+                if (current === 0) {
+                    result = 'Error';
+                    clearCalculator();
+                    calcDisplay.innerText = 'Error';
+                    return;
+                }
+                result = prev / current;
+                break;
+            default:
+                return;
+        }
+
+        // Limit decimals to reasonable length
+        if (!Number.isInteger(result)) {
+             result = parseFloat(result.toFixed(8)).toString();
+        } else {
+             result = result.toString();
+        }
+
+        currentInput = result;
+        operator = null;
+        shouldResetScreen = true;
+        updateDisplay();
+    }
+
+    function clearCalculator() {
+        currentInput = '';
+        previousInput = '';
+        operator = null;
+        updateDisplay();
+    }
+
+    function handleDecimal() {
+        if (!currentInput.includes('.')) {
+            currentInput += '.';
+            updateDisplay();
+        }
+    }
+
+    function updateDisplay() {
+        calcDisplay.innerText = currentInput === '' ? '0' : currentInput;
+    }
 });
